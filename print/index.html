@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Send files to print · KRISHIL edu hub</title>
+<meta name="description" content="Upload PDFs or photos, pick B&W or colour, and collect your prints ready at KRISHIL edu hub, Madhuram, Junagadh.">
+<meta name="theme-color" content="#0B2A3C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Hind+Vadodara:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B2A3C; --ink2:#14405A; --teal:#0F6B6B; --mint:#D7EEEA; --sun:#F6C343; --sun2:#FFE7A3;
+  --paper:#FBF8F1; --card:#FFFFFF; --line:#E7E0CF; --mute:#5E6F78; --red:#B8452F; --ok:#1F7A4D;
+  --display:"Unbounded",system-ui,sans-serif; --body:"Hind Vadodara",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:var(--teal)}
+
+.top{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--sun);color:var(--ink);display:grid;place-items:center;font:700 17px var(--display)}
+.top b{font:700 15px var(--display);letter-spacing:.2px;display:block}
+.top small{opacity:.7;font-size:13px}
+.top a{margin-left:auto;color:#fff;opacity:.8;font-size:14px;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px}
+
+.hero{background:var(--ink);color:#fff;padding:8px 18px 70px;position:relative;overflow:hidden}
+.hero h1{font:700 clamp(28px,7.5vw,46px)/1.08 var(--display);margin:10px 0 12px;max-width:640px;letter-spacing:-.5px}
+.hero p{margin:0;max-width:520px;opacity:.85}
+.hero .gu{margin-top:6px;color:var(--sun2);opacity:1}
+.sheet{position:absolute;right:-30px;bottom:-40px;width:180px;height:230px;border-radius:14px;background:#fff;transform:rotate(-9deg);box-shadow:0 20px 50px rgba(0,0,0,.35);opacity:.96}
+.sheet::before,.sheet::after{content:"";position:absolute;left:22px;right:22px;height:9px;border-radius:5px;background:#E6EEF1;top:34px;box-shadow:0 22px 0 #E6EEF1,0 44px 0 #E6EEF1,0 66px 0 #E6EEF1,0 88px 0 #F6C343}
+.sheet::after{top:150px;right:70px;box-shadow:0 22px 0 #E6EEF1}
+@media (max-width:560px){.sheet{display:none}}
+
+main{max-width:680px;margin:-44px auto 0;padding:0 14px;position:relative;z-index:2;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h2{font:700 16px var(--display);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.card h2 span{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--sun);display:grid;place-items:center;font-size:12px}
+
+.drop{display:block;border:2px dashed #CFC5AE;border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--paper);transition:background .15s,border-color .15s}
+.drop:hover,.drop.hot{border-color:var(--teal);background:var(--mint)}
+.drop strong{display:block;font:700 15px var(--display);margin-bottom:4px}
+.drop small{color:var(--mute)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.files{display:grid;gap:8px;margin-top:12px}
+.file{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.ico{width:40px;height:46px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 10px var(--display)}
+.ico.pdf{background:var(--red)}.ico.img{background:var(--teal)}.ico.doc{background:#2B5797}
+.fn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm{color:var(--mute);font-size:13.5px}
+.x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;padding:6px 8px;border-radius:8px}
+.x:hover{background:var(--paper)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 10px;cursor:pointer;text-align:left}
+.seg button b{display:block;font:700 14px var(--display)}
+.seg button small{color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg button[aria-pressed=true] small{color:var(--sun)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label{display:block;font-size:13.5px;font-weight:600;color:var(--mute);margin-bottom:5px}
+select,input[type=text],input[type=tel],textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--paper);font-size:16px}
+select:focus,input:focus,textarea:focus{border-color:var(--teal);outline:none}
+textarea{min-height:70px;resize:vertical}
+.full{grid-column:1/-1}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.err{color:var(--red);font-size:13.5px;margin-top:6px;min-height:1px}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(251,248,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.dock-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.est b{font:700 24px var(--display);display:block;line-height:1}
+.est small{color:var(--mute);font-size:13px}
+.send{margin-left:auto;border:0;background:var(--sun);color:var(--ink);font:700 15px var(--display);padding:15px 22px;border-radius:16px;cursor:pointer;min-width:160px}
+.send:disabled{opacity:.45;cursor:not-allowed}
+
+.done{display:none;text-align:center;padding:28px 18px}
+.done.show{display:block}
+.code{font:700 54px var(--display);letter-spacing:4px;background:var(--ink);color:var(--sun);border-radius:20px;padding:16px 10px;margin:14px auto;max-width:320px}
+.done h2{justify-content:center}
+.info{display:grid;gap:6px;text-align:left;background:var(--paper);border-radius:14px;padding:14px;margin-top:14px;font-size:15px}
+.btn2{display:inline-block;margin-top:14px;border:1.5px solid var(--ink);border-radius:14px;padding:11px 16px;text-decoration:none;color:var(--ink);font-weight:600;background:transparent;cursor:pointer}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark">K</div>
+  <div><b>KRISHIL edu hub</b><small>Copies · Prints · Projects</small></div>
+  <a href="/">Shop</a>
+</header>
+
+<section class="hero">
+  <h1>Send your files. Collect your prints ready.</h1>
+  <p>Upload PDFs or photos here, choose how you want them printed, and we print before you reach the counter.</p>
+  <p class="gu">ફાઇલ અહીં મોકલો, દુકાને આવીને પ્રિન્ટ તૈયાર લઈ જાઓ.</p>
+  <div class="sheet" aria-hidden="true"></div>
+</section>
+
+<main id="form">
+  <section class="card">
+    <h2><span>1</span>Your files</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="pick" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*">
+      <strong>Choose files</strong>
+      <small>PDF, photos or Word · up to 10 files · 50 MB each</small>
+    </label>
+    <div class="files" id="files"></div>
+    <div class="err" id="fileErr"></div>
+  </section>
+
+  <section class="card">
+    <h2><span>2</span>How to print</h2>
+    <div class="seg" role="group" aria-label="Print type">
+      <button type="button" data-mode="wa_bw" aria-pressed="true"><b>Black &amp; white</b><small>₹2 per side</small></button>
+      <button type="button" data-mode="colour" aria-pressed="false"><b>Colour</b><small>₹5 per side</small></button>
+    </div>
+    <div class="grid2">
+      <div><label for="copies">Copies</label><select id="copies"></select></div>
+      <div><label for="sides">Sides</label>
+        <select id="sides"><option value="single">One side</option><option value="double">Both sides</option></select></div>
+      <div class="full"><label for="pages">Pages</label>
+        <select id="pages"><option value="">All pages</option><option value="custom">Only some pages…</option></select>
+        <input type="text" id="range" placeholder="e.g. 1-5, 8" inputmode="numeric" style="display:none;margin-top:8px"></div>
+      <div class="full"><label for="extra">Anything else? (optional)</label>
+        <select id="extra">
+          <option value="">Nothing else</option>
+          <option>Spiral binding</option><option>Lamination</option><option>Staple</option>
+          <option>File / folder</option><option>Other: I'll tell at the counter</option>
+        </select></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span>3</span>Your details</h2>
+    <div class="grid2">
+      <div class="full"><label for="name">Name</label><input type="text" id="name" autocomplete="name" placeholder="Your name"></div>
+      <div class="full"><label for="phone">WhatsApp number</label><input type="tel" id="phone" autocomplete="tel" inputmode="numeric" placeholder="10-digit number" maxlength="14"></div>
+      <div class="full"><label for="when">When will you come?</label>
+        <select id="when"><option>In 30 minutes</option><option>In 1 hour</option><option>This evening</option><option>Tomorrow</option></select></div>
+    </div>
+    <div class="hint">We send a WhatsApp message when your print is ready. Files are deleted after printing.</div>
+    <div class="err" id="formErr"></div>
+  </section>
+</main>
+
+<main><section class="card done" id="done" aria-live="polite">
+  <h2>Sent to the shop</h2>
+  <div>Your print code</div>
+  <div class="code" id="code">K----</div>
+  <div>Tell this code at the counter.</div>
+  <div class="info">
+    <div><b>Estimate:</b> <span id="dEst"></span></div>
+    <div><b>Pickup:</b> Shop no. 7, Ayodhya Complex, behind Applewood City Mall, Madhuram, Junagadh</div>
+    <div><b>Open:</b> 7 AM – 10 PM, every day</div>
+    <div><b>Questions:</b> <a href="https://wa.me/918347902010">WhatsApp 83479 02010</a></div>
+  </div>
+  <button class="btn2" type="button" id="again">Send more files</button>
+</section></main>
+
+<footer>KRISHIL edu hub · Madhuram, Junagadh</footer>
+
+<div class="dock" id="dock"><div class="dock-in">
+  <div class="est"><b id="est">₹0</b><small id="estNote">Add files to see the price</small></div>
+  <button class="send" id="send" disabled>Send to shop</button>
+</div></div>
+
+<script src="/print/config.js"></script>
+<script type="module">
+// Connection lives in /print/config.js (public upload-only key: it can add files, never read or delete them)
+const CFG = window.KEH_PRINT || {};
+const SUPABASE_URL = (CFG.url || "").replace(/\/$/, "");
+const SUPABASE_KEY = CFG.key || "";
+const BUCKET = "print-uploads";
+
+const RATES = { wa_bw: 2, colour: 5 };
+const MAX_FILES = 10, MAX_MB = 50;
+const $ = s => document.querySelector(s);
+const state = { files: [], mode: "wa_bw" };
+
+let pdfjs = null;
+async function countPdfPages(file){
+  try{
+    if(!pdfjs){
+      pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs";
+    }
+    const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const n = doc.numPages; doc.destroy(); return n;
+  }catch(e){
+    try{ // backup: count page objects directly in the file
+      const t = new TextDecoder("latin1").decode(await file.arrayBuffer());
+      const m = t.match(/\/Type\s*\/Page(?!s)/g); return m && m.length ? m.length : null;
+    }catch(_){ return null; }
+  }
+}
+
+const kind = f => /\.pdf$/i.test(f.name) ? "pdf" : /\.(docx?|DOCX?)$/.test(f.name) ? "doc" : "img";
+const size = b => b > 1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1, Math.round(b/1024))+" KB";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+for(let i=1;i<=20;i++) $("#copies").insertAdjacentHTML("beforeend", `<option value="${i}">${i} ${i>1?"copies":"copy"}</option>`);
+
+async function addFiles(list){
+  $("#fileErr").textContent = "";
+  for(const f of list){
+    if(state.files.length >= MAX_FILES){ $("#fileErr").textContent = `Up to ${MAX_FILES} files at a time.`; break; }
+    if(f.size > MAX_MB*1048576){ $("#fileErr").textContent = `${f.name} is bigger than ${MAX_MB} MB.`; continue; }
+    if(!/\.(pdf|jpe?g|png|webp|docx?)$/i.test(f.name)){ $("#fileErr").textContent = `${f.name}: only PDF, photos or Word files.`; continue; }
+    const item = { file: f, kind: kind(f), pages: kind(f)==="img" ? 1 : null, progress: 0 };
+    state.files.push(item); render();
+    if(item.kind === "pdf"){ item.pages = await countPdfPages(f); render(); }
+  }
+}
+
+function pagesPicked(total){
+  const r = $("#pages").value === "custom" ? $("#range").value.replace(/\s/g,"") : "";
+  if(!r) return total;
+  let n = 0;
+  for(const p of r.split(",")){ if(!p) continue;
+    if(p.includes("-")){ let [a,b] = p.split("-").map(Number); if(!a||!b||b<a) return null; n += b-a+1; }
+    else if(+p) n++; else return null; }
+  return n;
+}
+
+function estimate(){
+  let pages = 0, unknown = false;
+  for(const f of state.files){ if(f.pages == null) unknown = true; else pages += f.pages; }
+  if(state.files.length === 1 && $("#pages").value === "custom"){ const p = pagesPicked(pages); if(p == null) return {bad:true}; pages = p; }
+  const copies = +$("#copies").value;
+  return { pages, unknown, total: pages * copies * RATES[state.mode], copies };
+}
+
+function render(){
+  $("#files").innerHTML = state.files.map((f,i)=>`
+    <div class="file">
+      <div class="ico ${f.kind}">${f.kind==="pdf"?"PDF":f.kind==="doc"?"DOC":"IMG"}</div>
+      <div style="min-width:0"><div class="fn">${esc(f.file.name)}</div>
+        <div class="fm">${f.kind==="doc"?"pages counted at shop":f.pages==null?"counting pages…":f.pages+" page"+(f.pages>1?"s":"")} · ${size(f.file.size)}</div>
+        ${f.progress?`<div class="bar"><i style="width:${f.progress}%"></i></div>`:""}</div>
+      <button class="x" type="button" data-i="${i}" aria-label="Remove ${esc(f.file.name)}">×</button>
+    </div>`).join("");
+  document.querySelectorAll(".x").forEach(b => b.onclick = () => { state.files.splice(+b.dataset.i,1); render(); });
+  const e = estimate();
+  $("#est").textContent = e.bad ? "—" : "₹" + e.total + (e.unknown ? "+" : "");
+  $("#estNote").textContent = !state.files.length ? "Add files to see the price"
+    : e.bad ? "Check the page numbers" : `${e.pages} page${e.pages!==1?"s":""} × ${e.copies} · pay at the shop`;
+  $("#send").disabled = !state.files.length || busy;
+}
+
+$("#pick").addEventListener("change", e => { addFiles([...e.target.files]); e.target.value = ""; });
+const drop = $("#drop");
+["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("hot"); }));
+["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("hot"); }));
+drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  state.mode = b.dataset.mode;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+["#copies","#sides","#range"].forEach(s => $(s).addEventListener("input", render));
+$("#pages").addEventListener("change", () => { $("#range").style.display = $("#pages").value === "custom" ? "block" : "none"; if($("#pages").value==="custom") $("#range").focus(); render(); });
+
+const makeCode = () => { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s = "K"; for(let i=0;i<4;i++) s += a[Math.floor(Math.random()*a.length)]; return s; };
+const safe = n => n.normalize("NFKD").replace(/[^\w.\-]+/g, "_").slice(-80);
+
+function upload(path, file, item){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`);
+    x.setRequestHeader("apikey", SUPABASE_KEY);
+    if(SUPABASE_KEY.startsWith("eyJ")) x.setRequestHeader("Authorization", "Bearer " + SUPABASE_KEY);
+    x.setRequestHeader("x-upsert", "false");
+    x.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    x.upload.onprogress = e => { if(e.lengthComputable){ item.progress = Math.max(4, Math.round(e.loaded/e.total*100)); render(); } };
+    x.onload = () => x.status < 300 ? res() : rej(new Error("Upload failed (" + x.status + ")"));
+    x.onerror = () => rej(new Error("Network problem, check your internet"));
+    x.send(file);
+  });
+}
+
+let busy = false;
+$("#send").onclick = async () => {
+  const name = $("#name").value.trim(), phone = $("#phone").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+  const e = estimate();
+  $("#formErr").textContent = "";
+  if(e.bad) return $("#formErr").textContent = "Page numbers look wrong. Example: 1-5, 8";
+  if(!name) { $("#name").focus(); return $("#formErr").textContent = "Please add your name."; }
+  if(!/^[6-9]\d{9}$/.test(phone)) { $("#phone").focus(); return $("#formErr").textContent = "Please add a 10-digit WhatsApp number."; }
+  if(!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_KEY.includes("PASTE")) return $("#formErr").textContent = "Online upload is being set up. Please send your file on WhatsApp 83479 02010 for now.";
+  busy = true; $("#send").textContent = "Sending…"; render();
+  const code = makeCode(), day = new Date().toISOString().slice(0,10);
+  try{
+    const files = [];
+    for(const [i, it] of state.files.entries()){
+      const path = `${day}/${code}/${i+1}-${safe(it.file.name)}`;
+      await upload(path, it.file, it);
+      files.push({ path, name: it.file.name, size: it.file.size, pages: it.pages });
+    }
+    const row = {
+      code, customer: name.slice(0,60), phone, mode: state.mode, copies: +$("#copies").value,
+      sides: $("#sides").value, pages_note: $("#pages").value==="custom" ? $("#range").value.slice(0,40) : "",
+      note: [$("#extra").value, "Pickup: " + $("#when").value].filter(Boolean).join(" · "), files, estimate: e.total
+    };
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/print_jobs`, { method: "POST",
+      headers: Object.assign({ apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, SUPABASE_KEY.startsWith("eyJ") ? { Authorization: "Bearer " + SUPABASE_KEY } : {}),
+      body: JSON.stringify(row) });
+    if(!r.ok) throw new Error("Could not reach the shop (" + r.status + ")");
+    $("#code").textContent = code;
+    $("#dEst").textContent = "₹" + e.total + (e.unknown ? " + Word pages" : "") + " · pay at the shop";
+    document.querySelector("#form").style.display = "none"; $("#dock").style.display = "none";
+    $("#done").classList.add("show"); window.scrollTo({ top: 0, behavior: "smooth" });
+    try{ localStorage.setItem("keh-print-me", JSON.stringify({ name, phone })); }catch(_){}
+  }catch(err){
+    $("#formErr").textContent = err.message + ". Please try again.";
+  }finally{
+    busy = false; $("#send").textContent = "Send to shop"; render();
+  }
+};
+$("#again").onclick = () => { state.files = []; $("#done").classList.remove("show"); document.querySelector("#form").style.display = ""; $("#dock").style.display = ""; render(); };
+try{ const me = JSON.parse(localStorage.getItem("keh-print-me")||"null"); if(me){ $("#name").value = me.name; $("#phone").value = me.phone; } }catch(_){}
+render();
+</script>
+</body>
+</html>
