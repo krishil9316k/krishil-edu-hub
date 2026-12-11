@@ -110,7 +110,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
     <label class="drop" id="drop">
       <input type="file" id="pick" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*">
       <strong>Choose files</strong>
-      <small>PDF, photos or Word · up to 10 files · 50 MB each</small>
+      <small>PDF, photos or Word · up to 10 files · big PDFs up to 300 MB</small>
     </label>
     <div class="files" id="files"></div>
     <div class="err" id="fileErr"></div>
@@ -181,7 +181,43 @@ const SUPABASE_KEY = CFG.key || "";
 const BUCKET = "print-uploads";
 
 const RATES = { wa_bw: 2, colour: 5 };
-const MAX_FILES = 10, MAX_MB = 50;
+const MAX_FILES = 10, MAX_MB = 300, PART_MB = 45, MB = 1048576;
+
+// Big files: the free cloud takes up to 50 MB per file, so big PDFs are split here
+// into parts under 45 MB (the shop's Print Helper joins them back into one file),
+// and very large photos are re-saved as high-quality JPEG.
+let PDFLib = null;
+async function splitPdf(file, onStep){
+  if(!PDFLib) PDFLib = await import("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm");
+  const src = await PDFLib.PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+  const n = src.getPageCount();
+  let per = Math.max(1, Math.floor(n * PART_MB * MB / file.size));
+  for(;;){
+    const parts = []; let tooBig = false;
+    for(let start = 0; start < n; start += per){
+      const doc = await PDFLib.PDFDocument.create();
+      const idx = []; for(let p = start; p < Math.min(n, start + per); p++) idx.push(p);
+      (await doc.copyPages(src, idx)).forEach(pg => doc.addPage(pg));
+      const bytes = await doc.save();
+      if(bytes.length > 49 * MB && per > 1){ tooBig = true; break; }
+      parts.push(new Blob([bytes], { type: "application/pdf" }));
+      onStep && onStep(Math.min(n, start + per), n);
+    }
+    if(!tooBig) return parts;
+    per = Math.max(1, Math.floor(per / 2));
+  }
+}
+async function shrinkImage(file){
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 7000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  for(const q of [0.92, 0.85, 0.75]){
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+    if(b.size < 49 * MB) return b;
+  }
+  throw new Error(file.name + " is too large");
+}
 const $ = s => document.querySelector(s);
 const state = { files: [], mode: "wa_bw" };
 
@@ -212,7 +248,8 @@ async function addFiles(list){
   $("#fileErr").textContent = "";
   for(const f of list){
     if(state.files.length >= MAX_FILES){ $("#fileErr").textContent = `Up to ${MAX_FILES} files at a time.`; break; }
-    if(f.size > MAX_MB*1048576){ $("#fileErr").textContent = `${f.name} is bigger than ${MAX_MB} MB.`; continue; }
+    if(f.size > MAX_MB*MB){ $("#fileErr").textContent = `${f.name} is bigger than ${MAX_MB} MB. Please send it on WhatsApp.`; continue; }
+    if(/\.docx?$/i.test(f.name) && f.size > 49*MB){ $("#fileErr").textContent = `${f.name}: Word files must be under 50 MB. Save it as PDF and try again.`; continue; }
     if(!/\.(pdf|jpe?g|png|webp|docx?)$/i.test(f.name)){ $("#fileErr").textContent = `${f.name}: only PDF, photos or Word files.`; continue; }
     const item = { file: f, kind: kind(f), pages: kind(f)==="img" ? 1 : null, progress: 0 };
     state.files.push(item); render();
@@ -300,9 +337,31 @@ $("#send").onclick = async () => {
   try{
     const files = [];
     for(const [i, it] of state.files.entries()){
-      const path = `${day}/${code}/${i+1}-${safe(it.file.name)}`;
-      await upload(path, it.file, it);
-      files.push({ path, name: it.file.name, size: it.file.size, pages: it.pages });
+      if(it.file.size <= PART_MB * MB){
+        const path = `${day}/${code}/${i+1}-${safe(it.file.name)}`;
+        await upload(path, it.file, it);
+        files.push({ path, name: it.file.name, size: it.file.size, pages: it.pages });
+        continue;
+      }
+      if(it.kind === "img"){
+        $("#send").textContent = "Preparing photo…";
+        const small = await shrinkImage(it.file);
+        const path = `${day}/${code}/${i+1}-${safe(it.file.name.replace(/\.\w+$/, ""))}.jpg`;
+        $("#send").textContent = "Sending…";
+        await upload(path, small, it);
+        files.push({ path, name: it.file.name.replace(/\.\w+$/, "") + ".jpg", size: small.size, pages: 1 });
+        continue;
+      }
+      // big PDF: split into parts, upload each, the shop joins them back
+      const parts = await splitPdf(it.file, (d, n) => { $("#send").textContent = `Preparing big file… ${Math.round(d / n * 100)}%`; });
+      $("#send").textContent = "Sending…";
+      for(const [k, blob] of parts.entries()){
+        const path = `${day}/${code}/${i+1}-p${k+1}of${parts.length}-${safe(it.file.name)}`;
+        const fake = { progress: 0 };
+        await upload(path, blob, fake);
+        it.progress = Math.max(4, Math.round((k + 1) / parts.length * 100)); render();
+        files.push({ path, name: it.file.name, size: blob.size, pages: k === 0 ? it.pages : null, group: i + 1, part: k + 1, parts: parts.length });
+      }
     }
     const row = {
       code, customer: name.slice(0,60), phone, mode: state.mode, copies: +$("#copies").value,
