@@ -86,6 +86,13 @@ textarea{min-height:70px;resize:vertical}
 .done h2{justify-content:center}
 .info{display:grid;gap:6px;text-align:left;background:var(--paper);border-radius:14px;padding:14px;margin-top:14px;font-size:15px}
 .btn2{display:inline-block;margin-top:14px;border:1.5px solid var(--ink);border-radius:14px;padding:11px 16px;text-decoration:none;color:var(--ink);font-weight:600;background:transparent;cursor:pointer}
+.paybox{display:none;margin:18px auto 4px;max-width:360px;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper)}
+.paybox.show{display:block}
+.payamt{font-size:15px}.payamt b{font:700 34px var(--display);display:block;color:var(--ink)}
+.paybtn{display:block;margin:12px 0;background:var(--teal);color:#fff;text-decoration:none;font:700 16px var(--display);padding:14px;border-radius:14px}
+.qr{width:180px;height:180px;margin:8px auto;background:#fff;border-radius:12px;padding:8px;box-sizing:content-box}
+.qr img,.qr svg{width:100%;height:100%;display:block}
+.upi{font-size:14px;margin-top:6px}.copy{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;margin-left:6px;font-size:13px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -118,7 +125,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
 
   <section class="card">
     <h2><span>2</span>How to print</h2>
-    <div class="seg" role="group" aria-label="Print type">
+    <div class="seg mode" role="group" aria-label="Print type">
       <button type="button" data-mode="wa_bw" aria-pressed="true"><b>Black &amp; white</b><small>₹2 per side</small></button>
       <button type="button" data-mode="colour" aria-pressed="false"><b>Colour</b><small>₹5 per side</small></button>
     </div>
@@ -147,6 +154,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
         <select id="when"><option>In 30 minutes</option><option>In 1 hour</option><option>This evening</option><option>Tomorrow</option></select></div>
     </div>
     <div class="hint">We send a WhatsApp message when your print is ready. Files are deleted after printing.</div>
+  </section>
+  <section class="card">
+    <h2><span>4</span>Payment</h2>
+    <div class="seg pay" role="group" aria-label="Payment">
+      <button type="button" data-pay="upi" aria-pressed="true"><b>Pay now · UPI</b><small>GPay, PhonePe, Paytm</small></button>
+      <button type="button" data-pay="shop" aria-pressed="false"><b>Pay at the shop</b><small>Cash or UPI at pickup</small></button>
+    </div>
+    <div class="hint">Binding, lamination and other extras are added at the counter.</div>
     <div class="err" id="formErr"></div>
   </section>
 </main>
@@ -156,6 +171,13 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
   <div>Your print code</div>
   <div class="code" id="code">K----</div>
   <div>Tell this code at the counter.</div>
+  <div class="paybox" id="paybox">
+    <div class="payamt">Pay <b id="payAmt">₹0</b></div>
+    <a class="paybtn" id="payBtn" href="#">Pay with UPI app</a>
+    <div class="qr" id="qr" aria-label="UPI QR code"></div>
+    <div class="upi">UPI ID: <b id="upiId"></b> <button type="button" class="copy" id="copyUpi">Copy</button></div>
+    <div class="hint">On a computer? Scan the QR with your phone. After paying, show the payment screen with your code at the counter.</div>
+  </div>
   <div class="info">
     <div><b>Estimate:</b> <span id="dEst"></span></div>
     <div><b>Pickup:</b> Shop no. 7, Ayodhya Complex, behind Applewood City Mall, Madhuram, Junagadh</div>
@@ -181,6 +203,7 @@ const SUPABASE_KEY = CFG.key || "";
 const BUCKET = "print-uploads";
 
 const RATES = { wa_bw: 2, colour: 5 };
+const UPI_ID = CFG.upi || "9316251198@ptyes", UPI_NAME = "KRISHIL edu hub";
 const MAX_FILES = 10, MAX_MB = 300, PART_MB = 45, MB = 1048576;
 
 // Big files: the free cloud takes up to 50 MB per file, so big PDFs are split here
@@ -297,11 +320,26 @@ const drop = $("#drop");
 ["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("hot"); }));
 ["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("hot"); }));
 drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+document.querySelectorAll(".seg.mode button").forEach(b => b.onclick = () => {
   state.mode = b.dataset.mode;
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll(".seg.mode button").forEach(x => x.setAttribute("aria-pressed", x === b));
   render();
 });
+let pay = "upi";
+document.querySelectorAll(".seg.pay button").forEach(b => b.onclick = () => {
+  pay = b.dataset.pay;
+  document.querySelectorAll(".seg.pay button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+function loadQR(){ return window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement("script");
+  t.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
+async function showPay(amount, code){
+  const link = "upi://pay?" + new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, am: String(amount), cu: "INR", tn: "Print " + code }).toString().replace(/\+/g, "%20");
+  $("#payAmt").textContent = "₹" + amount; $("#payBtn").href = link; $("#upiId").textContent = UPI_ID;
+  $("#paybox").classList.add("show");
+  try{ await loadQR(); const q = qrcode(0, "M"); q.addData(link); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+  catch(_){ $("#qr").style.display = "none"; }
+}
+$("#copyUpi").onclick = async () => { try{ await navigator.clipboard.writeText(UPI_ID); $("#copyUpi").textContent = "Copied"; }catch(_){} };
 ["#copies","#sides","#range"].forEach(s => $(s).addEventListener("input", render));
 $("#pages").addEventListener("change", () => { $("#range").style.display = $("#pages").value === "custom" ? "block" : "none"; if($("#pages").value==="custom") $("#range").focus(); render(); });
 
@@ -363,17 +401,20 @@ $("#send").onclick = async () => {
         files.push({ path, name: it.file.name, size: blob.size, pages: k === 0 ? it.pages : null, group: i + 1, part: k + 1, parts: parts.length });
       }
     }
+    const payNow = pay === "upi" && e.total > 0 && !e.unknown;
     const row = {
       code, customer: name.slice(0,60), phone, mode: state.mode, copies: +$("#copies").value,
       sides: $("#sides").value, pages_note: $("#pages").value==="custom" ? $("#range").value.slice(0,40) : "",
-      note: [$("#extra").value, "Pickup: " + $("#when").value].filter(Boolean).join(" · "), files, estimate: e.total
+      note: [$("#extra").value, "Pickup: " + $("#when").value, payNow ? "Pay: UPI online ₹" + e.total : "Pay: at shop"].filter(Boolean).join(" · "), files, estimate: e.total
     };
     const r = await fetch(`${SUPABASE_URL}/rest/v1/print_jobs`, { method: "POST",
       headers: Object.assign({ apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, SUPABASE_KEY.startsWith("eyJ") ? { Authorization: "Bearer " + SUPABASE_KEY } : {}),
       body: JSON.stringify(row) });
     if(!r.ok) throw new Error("Could not reach the shop (" + r.status + ")");
     $("#code").textContent = code;
-    $("#dEst").textContent = "₹" + e.total + (e.unknown ? " + Word pages" : "") + " · pay at the shop";
+    $("#dEst").textContent = "₹" + e.total + (e.unknown ? " + Word pages" : "") + (payNow ? " · paying by UPI" : " · pay at the shop");
+    $("#paybox").classList.remove("show"); $("#qr").innerHTML = ""; $("#qr").style.display = "";
+    if(payNow) showPay(e.total, code);
     document.querySelector("#form").style.display = "none"; $("#dock").style.display = "none";
     $("#done").classList.add("show"); window.scrollTo({ top: 0, behavior: "smooth" });
     try{ localStorage.setItem("keh-print-me", JSON.stringify({ name, phone })); }catch(_){}
