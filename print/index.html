@@ -18,7 +18,7 @@
 <style>
 :root{
   --ink:#0B2A3C; --ink2:#14405A; --teal:#0F6B6B; --mint:#D7EEEA; --sun:#F6C343; --sun2:#FFE7A3;
-  --paper:#FBF8F1; --card:#FFFFFF; --line:#E7E0CF; --mute:#5E6F78; --red:#B8452F; --ok:#1F7A4D;
+  --paper:#F2F5F6; --card:#FFFFFF; --line:#D9E2E6; --mute:#5E6F78; --red:#B8452F; --ok:#1F7A4D;
   --display:"Unbounded",system-ui,sans-serif; --body:"Hind Vadodara",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ main{max-width:680px;margin:-44px auto 0;padding:0 14px;position:relative;z-inde
 .card h2{font:700 16px var(--display);margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .card h2 span{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--sun);display:grid;place-items:center;font-size:12px}
 
-.drop{display:block;border:2px dashed #CFC5AE;border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--paper);transition:background .15s,border-color .15s}
+.drop{display:block;border:2px dashed #AFC0C8;border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--paper);transition:background .15s,border-color .15s}
 .drop:hover,.drop.hot{border-color:var(--teal);background:var(--mint)}
 .drop strong{display:block;font:700 15px var(--display);margin-bottom:4px}
 .drop small{color:var(--mute)}
@@ -79,7 +79,7 @@ textarea{min-height:70px;resize:vertical}
 .hint{font-size:13px;color:var(--mute);margin-top:6px}
 .err{color:var(--red);font-size:13.5px;margin-top:6px;min-height:1px}
 
-.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(251,248,241,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(242,245,246,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
 .dock-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .est b{font:700 24px var(--display);display:block;line-height:1}
 .est small{color:var(--mute);font-size:13px}
@@ -103,6 +103,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .top .logo{height:46px;width:auto;border-radius:10px;display:block}
 .top .sub small{color:#fff;opacity:.75;font-size:13px}
+::placeholder{color:#5F6B72;opacity:1}
 </style>
 </head>
 <body>
