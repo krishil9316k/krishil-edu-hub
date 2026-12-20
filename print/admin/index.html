@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orders · KRISHIL edu hub</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B2A3C">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B2A3C;--teal:#0F6B6B;--sun:#F6C343;--gold:#B8862B;--paper:#F2F5F6;--card:#fff;--line:#D9E2E6;--mute:#4F616B;--wa:#157A3F;--red:#A6352B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Hind Vadodara",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.top img{height:40px;border-radius:9px;display:block}
+.top h1{font:700 18px Unbounded,system-ui,sans-serif;margin:0}
+@media (max-width:420px){.top{gap:8px;padding:10px 12px}.top img{height:34px}.top h1{font-size:15px}.pill{font-size:12px;padding:4px 8px}}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{white-space:nowrap;font-size:13px;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 10px}
+.tbtn{white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:6px;margin:4px 0 14px}
+.tab{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-weight:700;cursor:pointer;min-height:44px}
+.tab[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab i{font-style:normal;background:var(--sun);color:var(--ink);border-radius:20px;padding:0 8px;margin-left:6px;font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.order{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.oh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.code{font:800 26px Unbounded,system-ui,sans-serif;letter-spacing:2px}
+.who{font-weight:700}.who small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.st{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.st.new{background:#FFF2CC;color:#6B4E00}.st.received{background:#E3EEF7;color:#1D4E73}.st.print_requested{background:#E0F2EF;color:#0F6B6B}.st.printed{background:#E6F2EB;color:#155C33}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file a{flex:none;font-weight:700;color:var(--teal);text-decoration:none;padding:6px 8px}
+.ask{font-size:14px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px;font-weight:700;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+select,input[type=email]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--paper);min-height:44px}
+.price{display:flex;justify-content:space-between;align-items:baseline;background:var(--paper);border-radius:12px;padding:10px 12px}
+.price b{font:800 24px Unbounded,system-ui,sans-serif}
+.btn{border:0;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;min-height:46px;width:100%;text-align:center;text-decoration:none;display:block}
+.b-print{background:var(--sun);color:var(--ink)}
+.b-wa{background:var(--wa);color:#fff}
+.b-ghost{background:transparent;color:var(--wa);box-shadow:inset 0 0 0 2px var(--wa)}
+.b-done{background:var(--ink);color:#fff}
+.b-skip{background:transparent;color:var(--red);font-weight:600;min-height:40px;padding:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.login{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.login h2{font:700 22px Unbounded,system-ui,sans-serif;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;max-width:90vw;z-index:9;display:none}
+.toast.show{display:block}
+::placeholder{color:#5F6B72;opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="/brand/logo.webp" alt="KRISHIL edu hub" width="300" height="164">
+  <h1>Orders</h1>
+  <div class="sp"><span class="pill" id="sync">…</span><button class="tbtn" id="out" hidden>Log out</button></div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/print/config.js"></script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const CFG = window.KEH_PRINT || {};
+const sb = createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const RATE = { wa_bw: 2, colour: 5 };
+const $ = s => document.querySelector(s);
+const app = $("#app");
+let rows = [], tab = "waiting", sel = {}, timer = null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3200); };
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m/60) + " h ago"; };
+const pagesOf = r => (r.files || []).reduce((a, f) => a + (+f.pages || 0), 0);
+const STATUS = { new: "Not on laptop yet", received: "On laptop", print_requested: "Printing…", printed: "Printed" };
+
+function loginView(msg){
+  $("#out").hidden = true; $("#sync").textContent = "Staff only";
+  app.innerHTML = `<form class="login" id="lf">
+    <h2>Shop login</h2>
+    <p class="ask">Enter the shop email. We send a one-tap login link. Use it once on each phone or laptop and it stays logged in.</p>
+    <div><label for="em">Email</label><input type="email" id="em" required autocomplete="email" placeholder="krishileduhub@gmail.com"></div>
+    <button class="btn b-done" type="submit">Send login link</button>
+    ${msg ? `<p class="ask">${esc(msg)}</p>` : ""}
+  </form>`;
+  $("#lf").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("#em").value.trim().toLowerCase();
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + "/print/admin/" } });
+    loginView(error ? "Could not send: " + error.message : "Link sent to " + email + ". Open it on this device.");
+  };
+}
+
+async function start(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session) return loginView();
+  const { data: ok } = await sb.rpc("is_staff");
+  if(!ok){ await sb.auth.signOut(); return loginView("This email is not on the shop's staff list."); }
+  $("#out").hidden = false; $("#out").onclick = async () => { await sb.auth.signOut(); clearInterval(timer); loginView(); };
+  await load(); clearInterval(timer); timer = setInterval(load, 5000);
+}
+
+async function load(){
+  const { data, error } = await sb.from("print_jobs").select("*").order("created_at", { ascending: false }).limit(60);
+  if(error){ $("#sync").textContent = "Offline"; return; }
+  const before = new Set(rows.map(r => r.id));
+  rows = data || [];
+  if(before.size && rows.some(r => !before.has(r.id))) { toast("New order"); try{ navigator.vibrate?.(200); }catch(_){} }
+  $("#sync").textContent = "● Live";
+  render();
+}
+
+function render(){
+  if(document.activeElement && app.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return; // don't redraw mid-choice
+  const waiting = rows.filter(r => ["new","received","print_requested"].includes(r.status));
+  const printed = rows.filter(r => r.status === "printed");
+  const list = tab === "waiting" ? waiting : printed;
+  app.innerHTML = `<div class="tabs">
+      <button class="tab" data-t="waiting" aria-pressed="${tab==="waiting"}">Waiting<i>${waiting.length}</i></button>
+      <button class="tab" data-t="printed" aria-pressed="${tab==="printed"}">Printed<i>${printed.length}</i></button>
+    </div>
+    ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${tab==="waiting" ? "No orders waiting. New website orders appear here within seconds." : "Nothing printed yet."}</div>`}`;
+  app.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  list.forEach(wire);
+}
+
+function opts(r){
+  const s = sel[r.id] || (sel[r.id] = { mode: r.mode || "wa_bw", copies: r.copies || 1, sides: r.sides || "single" });
+  return s;
+}
+
+function card(r){
+  const s = opts(r), pages = pagesOf(r), price = pages * s.copies * RATE[s.mode];
+  const busy = r.status === "print_requested";
+  return `<article class="order" id="o-${r.id}">
+    <div class="oh">
+      <div><div class="code">${esc(r.code)}</div><div class="who">${esc(r.customer || "Customer")}<small>${r.phone ? "+91 " + esc(r.phone) + " · " : ""}${ago(r.created_at)}</small></div></div>
+      <span class="st ${esc(r.status)}">${STATUS[r.status] || esc(r.status)}</span>
+    </div>
+    <div class="files">${(r.files || []).map((f, i) => `<div class="file"><span>${esc(f.name)} · ${f.pages || "?"} pg</span><a href="#" data-open="${i}">Open</a></div>`).join("")}</div>
+    <div class="ask">Customer asked: ${r.mode === "colour" ? "Colour" : "B&amp;W"} · ${r.copies} cop${r.copies > 1 ? "ies" : "y"} · ${r.sides === "double" ? "both sides" : "one side"}${r.pages_note ? " · pages " + esc(r.pages_note) : ""}${r.note ? "<br>" + esc(r.note) : ""}</div>
+    <div class="seg"><button type="button" data-mode="wa_bw" aria-pressed="${s.mode==="wa_bw"}">B&amp;W</button><button type="button" data-mode="colour" aria-pressed="${s.mode==="colour"}">Colour</button></div>
+    <div class="row">
+      <div><label for="c-${r.id}">Copies</label><select id="c-${r.id}" data-k="copies">${Array.from({length:20},(_, i)=>`<option ${s.copies==i+1?"selected":""}>${i+1}</option>`).join("")}</select></div>
+      <div><label for="s-${r.id}">Sides</label><select id="s-${r.id}" data-k="sides"><option value="single" ${s.sides==="single"?"selected":""}>One side</option><option value="double" ${s.sides==="double"?"selected":""}>Both sides</option></select></div>
+    </div>
+    <div class="price"><span>${pages || "?"} pages × ${s.copies} × ₹${RATE[s.mode]}</span><b>₹${price || "?"}</b></div>
+    <button class="btn b-print" data-act="print" ${busy ? "disabled" : ""}>${busy ? "Sent to shop printer…" : r.status === "printed" ? "Print again on shop printer" : "Print on shop printer"}</button>
+    ${r.phone ? `<div class="two"><a class="btn b-ghost" data-act="quote" href="#">Send quote</a><a class="btn b-wa" data-act="ready" href="#">Ready msg</a></div>` : ""}
+    <div class="row">
+      <div><label for="p-${r.id}">Paid by</label><select id="p-${r.id}" data-k="paid"><option>Cash</option><option ${/UPI online/.test(r.note||"")?"selected":""}>UPI</option><option>Credit</option></select></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn b-done" data-act="done">Done</button></div>
+    </div>
+    <button class="btn b-skip" data-act="skip">Skip this order</button>
+  </article>`;
+}
+
+function wa(r, text){ return "https://wa.me/91" + r.phone + "?text=" + encodeURIComponent(text); }
+
+function wire(r){
+  const el = document.getElementById("o-" + r.id); if(!el) return;
+  const s = opts(r);
+  el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { s.mode = b.dataset.mode; render(); });
+  el.querySelectorAll("select[data-k]").forEach(x => x.onchange = () => { if(x.dataset.k !== "paid"){ s[x.dataset.k] = x.dataset.k === "copies" ? +x.value : x.value; x.blur(); render(); } });
+  el.querySelectorAll("[data-open]").forEach(a => a.onclick = async e => {
+    e.preventDefault();
+    const f = (r.files || [])[+a.dataset.open];
+    const { data, error } = await sb.storage.from("print-uploads").createSignedUrl(f.path, 600);
+    if(error) return toast("File already removed or not ready.");
+    window.open(data.signedUrl, "_blank", "noopener");
+  });
+  const act = (name, fn) => { const b = el.querySelector(`[data-act="${name}"]`); if(b) b.onclick = e => { e.preventDefault(); fn(b); }; };
+  act("print", async b => {
+    b.disabled = true;
+    const { error } = await sb.from("print_jobs").update({ status: "print_requested", print_req: { mode: s.mode, copies: s.copies, sides: s.sides, range: r.pages_note || "", at: new Date().toISOString() } }).eq("id", r.id);
+    toast(error ? "Could not send: " + error.message : r.status === "new" ? "Will print as soon as the shop laptop is on." : "Sent to the shop printer.");
+    load();
+  });
+  const pages = pagesOf(r), n = pages * s.copies;
+  act("quote", () => location.href = wa(r, `🧾 Hi ${r.customer || ""}, thank you for your file — KRISHIL edu hub\nCode: ${r.code} · Pages: ${pages}${s.copies > 1 ? " × " + s.copies + " copies" : ""}\n1️⃣ Black & White: ₹${n * RATE.wa_bw}\n2️⃣ Colour: ₹${n * RATE.colour}\nReply 1 or 2. We'll message you when it's ready.\nB&W માટે 1, કલર માટે 2 લખો 🙏`));
+  act("ready", () => location.href = wa(r, `✅ Hi ${r.customer || ""}, your print ${r.code} is ready at KRISHIL edu hub.\nAmount: ₹${n * RATE[s.mode]}\nPick up anytime 7 AM – 10 PM · Shop 7, Ayodhya Complex, Madhuram, Junagadh.\nતમારી પ્રિન્ટ તૈયાર છે, દુકાનેથી લઈ જજો 🙏`));
+  act("done", async () => {
+    const paid = el.querySelector('[data-k="paid"]').value;
+    const { error } = await sb.from("print_jobs").update({ status: "done", paid }).eq("id", r.id);
+    toast(error ? "Could not save: " + error.message : "Done. The shop laptop saves the sale and deletes the file.");
+    load();
+  });
+  act("skip", async () => {
+    if(!confirm("Skip order " + r.code + "? Its files will be deleted.")) return;
+    const { error } = await sb.from("print_jobs").update({ status: "skipped" }).eq("id", r.id);
+    toast(error ? "Could not skip: " + error.message : "Skipped.");
+    load();
+  });
+}
+
+sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_IN") start(); });
+start();
+</script>
+</body>
+</html>
