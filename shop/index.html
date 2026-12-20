@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Helper · KRISHIL edu hub</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B2A3C">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B2A3C;color:#fff;font:16px system-ui,sans-serif;text-align:center}
+main{padding:24px;max-width:340px}
+img{height:64px;border-radius:12px}
+p{color:#C9D6DC}
+a{display:inline-block;margin-top:12px;background:#F6C343;color:#0B2A3C;font-weight:700;padding:12px 18px;border-radius:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<img src="/brand/logo.webp" alt="KRISHIL edu hub">
+<h1 style="font-size:20px">Opening the shop Print Helper…</h1>
+<p id="m">Connecting to the shop laptop.</p>
+</main>
+<script src="/print/config.js"></script>
+<script>
+(async () => {
+  const c = window.KEH_PRINT || {}, m = document.getElementById("m");
+  try {
+    const h = { apikey: c.key }; if ((c.key || "").startsWith("eyJ")) h.Authorization = "Bearer " + c.key;
+    const r = await fetch(c.url + "/rest/v1/shop_link?id=eq.1&select=url,updated_at", { headers: h, cache: "no-store" });
+    const [row] = await r.json();
+    if (row && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(row.url)) { location.replace(row.url); return; }
+    m.textContent = "Phone access isn't turned on yet. On the shop laptop: Print Helper → 📱 Phone → set a PIN.";
+  } catch (e) {
+    m.innerHTML = 'Could not reach the shop laptop. It may be off or offline. <br><a href="">Try again</a>';
+  }
+})();
+</script>
+</body>
+</html>
