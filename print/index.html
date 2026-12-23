@@ -155,14 +155,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
   </section>
 
   <section class="card">
-    <h2><span>3</span>Your details</h2>
+    <h2><span>3</span>Your details <small style="font:500 14px 'Hind Vadodara',sans-serif;color:var(--mute)">optional · વૈકલ્પિક</small></h2>
     <div class="grid2">
-      <div class="full"><label for="name">Name</label><input type="text" id="name" autocomplete="name" placeholder="Your name"></div>
-      <div class="full"><label for="phone">WhatsApp number</label><input type="tel" id="phone" autocomplete="tel" inputmode="numeric" placeholder="10-digit number" maxlength="14"></div>
+      <div class="full"><label for="name">Name <span style="font-weight:400">(optional)</span></label><input type="text" id="name" autocomplete="name" placeholder="Your name"></div>
+      <div class="full"><label for="phone">WhatsApp number <span style="font-weight:400">(optional)</span></label><input type="tel" id="phone" autocomplete="tel" inputmode="numeric" placeholder="10-digit number" maxlength="14"></div>
       <div class="full"><label for="when">When will you come?</label>
         <select id="when"><option>In 30 minutes</option><option>In 1 hour</option><option>This evening</option><option>Tomorrow</option></select></div>
     </div>
-    <div class="hint">We send a WhatsApp message when your print is ready. Files are deleted after printing.</div>
+    <div class="hint">Add your number to get a WhatsApp message when it's ready. No number? Just show your order code at the counter. Files are deleted after printing.</div>
   </section>
   <section class="card">
     <h2><span>4</span>Payment</h2>
@@ -179,7 +179,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
   <h2>Sent to the shop</h2>
   <div>Your print code</div>
   <div class="code" id="code">K----</div>
-  <div>Tell this code at the counter.</div>
+  <div>Tell this code at the counter. Take a screenshot so you don't forget it.</div>
   <div class="paybox" id="paybox">
     <div class="payamt">Pay <b id="payAmt">₹0</b></div>
     <a class="paybtn" id="payBtn" href="#">Pay with UPI app</a>
@@ -376,8 +376,7 @@ $("#send").onclick = async () => {
   const e = estimate();
   $("#formErr").textContent = "";
   if(e.bad) return $("#formErr").textContent = "Page numbers look wrong. Example: 1-5, 8";
-  if(!name) { $("#name").focus(); return $("#formErr").textContent = "Please add your name."; }
-  if(!/^[6-9]\d{9}$/.test(phone)) { $("#phone").focus(); return $("#formErr").textContent = "Please add a 10-digit WhatsApp number."; }
+  if(phone && !/^[6-9]\d{9}$/.test(phone)) { $("#phone").focus(); return $("#formErr").textContent = "That WhatsApp number looks wrong. Use 10 digits, or leave it empty."; }
   if(!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_KEY.includes("PASTE")) return $("#formErr").textContent = "Online upload is being set up. Please send your file on WhatsApp 83479 02010 for now.";
   busy = true; $("#send").textContent = "Sending…"; render();
   const code = makeCode(), day = new Date().toISOString().slice(0,10);
@@ -412,7 +411,7 @@ $("#send").onclick = async () => {
     }
     const payNow = pay === "upi" && e.total > 0 && !e.unknown;
     const row = {
-      code, customer: name.slice(0,60), phone, mode: state.mode, copies: +$("#copies").value,
+      code, customer: name.slice(0,60) || null, phone: phone || null, mode: state.mode, copies: +$("#copies").value,
       sides: $("#sides").value, pages_note: $("#pages").value==="custom" ? $("#range").value.slice(0,40) : "",
       note: [$("#extra").value, "Pickup: " + $("#when").value, payNow ? "Pay: UPI online ₹" + e.total : "Pay: at shop"].filter(Boolean).join(" · "), files, estimate: e.total
     };
@@ -426,7 +425,7 @@ $("#send").onclick = async () => {
     if(payNow) showPay(e.total, code);
     document.querySelector("#form").style.display = "none"; $("#dock").style.display = "none";
     $("#done").classList.add("show"); window.scrollTo({ top: 0, behavior: "smooth" });
-    try{ localStorage.setItem("keh-print-me", JSON.stringify({ name, phone })); }catch(_){}
+    try{ if(name || phone) localStorage.setItem("keh-print-me", JSON.stringify({ name, phone })); }catch(_){}
   }catch(err){
     $("#formErr").textContent = err.message + ". Please try again.";
   }finally{
