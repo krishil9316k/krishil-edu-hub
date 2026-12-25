@@ -95,7 +95,9 @@ textarea{min-height:70px;resize:vertical}
 .paybox{display:none;margin:18px auto 4px;max-width:360px;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper)}
 .paybox.show{display:block}
 .payamt{font-size:15px}.payamt b{font:700 34px var(--display);display:block;color:var(--ink)}
-.paybtn{display:block;margin:12px 0;background:var(--teal);color:#fff;text-decoration:none;font:700 16px var(--display);padding:14px;border-radius:14px}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.paybtn.alt{background:var(--ink)}
+.paybtn{display:block;margin:0;background:var(--teal);color:#fff;text-decoration:none;font:700 16px var(--display);padding:14px;border-radius:14px}
 .qr{width:180px;height:180px;margin:8px auto;background:#fff;border-radius:12px;padding:8px;box-sizing:content-box}
 .qr img,.qr svg{width:100%;height:100%;display:block}
 .upi{font-size:14px;margin-top:6px}.copy{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;margin-left:6px;font-size:13px}
@@ -182,10 +184,16 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 14px}
   <div>Tell this code at the counter. Take a screenshot so you don't forget it.</div>
   <div class="paybox" id="paybox">
     <div class="payamt">Pay <b id="payAmt">₹0</b></div>
-    <a class="paybtn" id="payBtn" href="#">Pay with UPI app</a>
+    <div class="apps" id="payApps">
+      <a class="paybtn" data-app="gpay" href="#">Google Pay</a>
+      <a class="paybtn" data-app="phonepe" href="#">PhonePe</a>
+      <a class="paybtn" data-app="paytm" href="#">Paytm</a>
+      <a class="paybtn alt" data-app="any" href="#">Other UPI app</a>
+    </div>
     <div class="qr" id="qr" aria-label="UPI QR code"></div>
     <div class="upi">UPI ID: <b id="upiId"></b> <button type="button" class="copy" id="copyUpi">Copy</button></div>
-    <div class="hint">On a computer? Scan the QR with your phone. After paying, show the payment screen with your code at the counter.</div>
+    <button type="button" class="copy" id="saveQr" style="margin-top:6px">Save QR to gallery</button>
+    <div class="hint">App not opening? Copy the UPI ID and pay ₹<span id="payAmt2"></span> in any UPI app, or save the QR and scan it from your app's gallery option. After paying, show the payment screen with your code at the counter.</div>
   </div>
   <div class="info">
     <div><b>Estimate:</b> <span id="dEst"></span></div>
@@ -342,12 +350,22 @@ document.querySelectorAll(".seg.pay button").forEach(b => b.onclick = () => {
 function loadQR(){ return window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement("script");
   t.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
 async function showPay(amount, code){
-  const link = "upi://pay?" + new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, am: String(amount), cu: "INR", tn: "Print " + code }).toString().replace(/\+/g, "%20");
-  $("#payAmt").textContent = "₹" + amount; $("#payBtn").href = link; $("#upiId").textContent = UPI_ID;
+  const q = new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, am: Number(amount).toFixed(2), cu: "INR", tn: "Print " + code }).toString().replace(/\+/g, "%20");
+  const link = "upi://pay?" + q;
+  const urls = { gpay: "tez://upi/pay?" + q, phonepe: "phonepe://pay?" + q, paytm: "paytmmp://pay?" + q, any: link };
+  document.querySelectorAll("#payApps [data-app]").forEach(a => a.href = urls[a.dataset.app]);
+  const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  $("#payApps").style.display = mobile ? "" : "none";
+  $("#payAmt").textContent = "₹" + amount; $("#payAmt2").textContent = amount; $("#upiId").textContent = UPI_ID;
   $("#paybox").classList.add("show");
   try{ await loadQR(); const q = qrcode(0, "M"); q.addData(link); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
   catch(_){ $("#qr").style.display = "none"; }
 }
+$("#saveQr").onclick = () => { const svg = $("#qr svg"); if(!svg) return;
+  const img = new Image(), c = document.createElement("canvas"); c.width = c.height = 720;
+  img.onload = () => { const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,720,720); x.drawImage(img, 60, 60, 600, 600);
+    const a = document.createElement("a"); a.download = "KRISHIL-UPI-" + $("#code").textContent + ".png"; a.href = c.toDataURL("image/png"); a.click(); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.outerHTML); };
 $("#copyUpi").onclick = async () => { try{ await navigator.clipboard.writeText(UPI_ID); $("#copyUpi").textContent = "Copied"; }catch(_){} };
 ["#copies","#sides","#range"].forEach(s => $(s).addEventListener("input", render));
 $("#pages").addEventListener("change", () => { $("#range").style.display = $("#pages").value === "custom" ? "block" : "none"; if($("#pages").value==="custom") $("#range").focus(); render(); });
