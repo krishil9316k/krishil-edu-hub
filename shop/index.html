@@ -10,31 +10,45 @@
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B2A3C;color:#fff;font:16px system-ui,sans-serif;text-align:center}
-main{padding:24px;max-width:340px}
-img{height:64px;border-radius:12px}
-p{color:#C9D6DC}
-a{display:inline-block;margin-top:12px;background:#F6C343;color:#0B2A3C;font-weight:700;padding:12px 18px;border-radius:12px;text-decoration:none}
+main{padding:24px;max-width:360px}
+img{height:64px;width:auto;border-radius:12px}
+h1{font-size:20px}
+p{color:#C9D6DC;line-height:1.5}
+ol{text-align:left;color:#E6EEF1;line-height:1.7;padding-left:22px}
+.btn{display:inline-block;margin-top:14px;background:#F6C343;color:#0B2A3C;font-weight:700;padding:14px 22px;border-radius:14px;text-decoration:none;border:0;font-size:17px;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
 <img src="/brand/logo.webp" alt="KRISHIL edu hub">
-<h1 style="font-size:20px">Opening the shop Print Helper…</h1>
-<p id="m">Connecting to the shop laptop.</p>
+<h1 id="t">Opening the shop Print Helper…</h1>
+<div id="m"><p>Connecting to the shop laptop.</p></div>
 </main>
 <script src="/print/config.js"></script>
 <script>
 (async () => {
-  const c = window.KEH_PRINT || {}, m = document.getElementById("m");
-  try {
-    const h = { apikey: c.key }; if ((c.key || "").startsWith("eyJ")) h.Authorization = "Bearer " + c.key;
-    const r = await fetch(c.url + "/rest/v1/shop_link?id=eq.1&select=url,updated_at", { headers: h, cache: "no-store" });
-    const [row] = await r.json();
-    if (row && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(row.url)) { location.replace(row.url); return; }
-    m.textContent = "Phone access isn't turned on yet. On the shop laptop: Print Helper → 📱 Phone → set a PIN.";
-  } catch (e) {
-    m.innerHTML = 'Could not reach the shop laptop. It may be off or offline. <br><a href="">Try again</a>';
+  const c = window.KEH_PRINT || {}, m = document.getElementById("m"), t = document.getElementById("t");
+  let k = (location.hash.match(/k=([A-Za-z0-9_-]+)/) || [])[1] || "";
+  let saved = ""; try { saved = localStorage.getItem("keh-k") || ""; } catch (_) {}
+  const first = k && k !== saved;
+  if (k) { try { localStorage.setItem("keh-k", k); } catch (_) {} } else { k = saved; }
+  if (!k) { t.textContent = "Scan the QR first"; m.innerHTML = "<p>On the shop laptop open the Print Helper, click <b>📱 Phone</b> and scan the QR with this phone.</p>"; return; }
+  async function go() {
+    try {
+      const h = { apikey: c.key }; if ((c.key || "").startsWith("eyJ")) h.Authorization = "Bearer " + c.key;
+      const r = await fetch(c.url + "/rest/v1/shop_link?id=eq.1&select=url", { headers: h, cache: "no-store" });
+      const [row] = await r.json();
+      if (row && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(row.url)) { location.href = row.url + "/?k=" + encodeURIComponent(k); return; }
+      m.innerHTML = "<p>The shop laptop hasn't started phone access yet. Turn it on and wait a minute.</p><a class='btn' href=''>Try again</a>";
+    } catch (e) {
+      m.innerHTML = "<p>Could not reach the shop laptop. It may be off or offline.</p><a class='btn' href=''>Try again</a>";
+    }
   }
+  if (first) {
+    t.textContent = "This phone is ready ✅";
+    m.innerHTML = "<ol><li>Tap Chrome menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b> → Add</li><li>From now on just tap the icon</li></ol><button class='btn' id='open'>Open Print Helper</button>";
+    document.getElementById("open").onclick = go;
+  } else { go(); }
 })();
 </script>
 </body>
