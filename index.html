@@ -225,7 +225,7 @@ body.open .drawer{transform:none}
     </a>
     <nav aria-label="Main">
       <a href="#services">Services</a>
-      <a href="#shop">Shop</a>
+      <a href="/store/">Shop</a>
       <a href="#print">Send to print</a>
       <a href="#visit">Visit</a>
     </nav>
@@ -247,7 +247,7 @@ body.open .drawer{transform:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/></svg>
           Upload files to print
         </a>
-        <a class="btn btn-ink" href="#shop">Shop stationery</a>
+        <a class="btn btn-ink" href="/store/">Shop stationery</a>
         <a id="heroWa" href="#" hidden></a>
       </div>
       <div class="facts">
@@ -307,23 +307,13 @@ body.open .drawer{transform:none}
     <div class="head">
       <div>
         <h2>Shop stationery online</h2>
-        <p class="lede">Add items to your cart and place the order on WhatsApp. Pick up from the shop or get it delivered in Junagadh.</p>
+        <p class="lede">495 items from our shelves with real prices and photos. Order online, pay by UPI or at pickup. Pick up from the shop, home delivery in Junagadh, or courier across India.</p>
       </div>
+      <a class="btn btn-ink" href="/store/">Open the full store →</a>
     </div>
-    <div class="tools">
-      <label class="search">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search pens, notebooks, files…" aria-label="Search products">
-      </label>
-      <select class="sort" id="sort" aria-label="Sort products">
-        <option value="pop">Popular first</option>
-        <option value="low">Price: low to high</option>
-        <option value="high">Price: high to low</option>
-        <option value="az">Name A to Z</option>
-      </select>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Categories" style="margin-bottom:22px"></div>
-    <div class="grid" id="grid"></div>
+    <div hidden><input id="q"><select id="sort"><option value="pop">pop</option></select><div id="chips"></div><div id="grid"></div></div>
+    <div class="grid" id="showcase" aria-label="Most bought items"></div>
+    <p style="text-align:center;margin:22px 0 0"><a class="btn btn-ink" href="/store/" id="allBtn">See all items in the store</a></p>
 
     <div class="bulk">
       <div>
@@ -445,26 +435,7 @@ body.open .drawer{transform:none}
    img: optional photo URL (leave "" to show a clean icon tile).
    ================================================================ */
 const WA = '918347902010';
-const PRODUCTS = [
-  { id:'saino-blk', name:'Saino Softek Pen', variant:'Black', cat:'Pens & Pencils', price:5, pop:10, img:'' },
-  { id:'saino-blu', name:'Saino Softek Pen', variant:'Blue', cat:'Pens & Pencils', price:5, pop:10, img:'' },
-  { id:'saino-red', name:'Saino Softek Pen', variant:'Red', cat:'Pens & Pencils', price:5, pop:7, img:'' },
-  { id:'trio-blu', name:'Trio Pen', variant:'Blue', cat:'Pens & Pencils', price:5, pop:9, img:'' },
-  { id:'trio-blk', name:'Trio Pen', variant:'Black', cat:'Pens & Pencils', price:5, pop:9, img:'' },
-  { id:'unicorn-gel', name:'Unicorn Erasable Gel Pen', variant:'MP-2350', cat:'Pens & Pencils', price:null, pop:8, img:'' },
-  { id:'jelineo-jar', name:'Jelineo Pencil Jar', variant:'Full set', cat:'Art & Craft', price:300, pop:6, img:'' },
-  { id:'stapler-pin', name:'Stapler Pins', variant:'Box', cat:'Office & Files', price:null, pop:5, img:'' },
-  { id:'notebook-long', name:'Long Notebook', variant:'Ruled', cat:'Notebooks', price:null, pop:9, img:'' },
-  { id:'notebook-small', name:'Small Notebook', variant:'Ruled', cat:'Notebooks', price:null, pop:8, img:'' },
-  { id:'practical-file', name:'Practical File', variant:'Science', cat:'Office & Files', price:null, pop:7, img:'' },
-  { id:'box-file', name:'Box File', variant:'With spine label', cat:'Office & Files', price:null, pop:5, img:'' },
-  { id:'geometry-box', name:'Geometry Box', variant:'', cat:'Geometry & Exam', price:null, pop:7, img:'' },
-  { id:'exam-pad', name:'Exam Pad', variant:'Clipboard', cat:'Geometry & Exam', price:null, pop:6, img:'' },
-  { id:'colour-set', name:'Colour Pencils Set', variant:'', cat:'Art & Craft', price:null, pop:6, img:'' },
-  { id:'chart-paper', name:'Chart Paper', variant:'Assorted colours', cat:'Art & Craft', price:null, pop:5, img:'' },
-  { id:'lab-kit', name:'Physics & Chemistry Lab Items', variant:'For schools', cat:'Lab & School', price:null, pop:3, img:'' },
-  { id:'smart-board', name:'Smart Board / Smart Panel', variant:'For classrooms', cat:'Lab & School', price:null, pop:2, img:'' }
-];
+const PRODUCTS = []; /* full catalogue now lives at /store/ (store/products.json) */
 
 /* category tile colours and icons */
 const CATS = {
@@ -544,7 +515,7 @@ document.addEventListener('click', e => {
 });
 $('#q').addEventListener('input', grid);
 $('#sort').addEventListener('change', grid);
-$('#cartBtn').onclick = () => open(true);
+$('#cartBtn').onclick = () => { location.href = '/store/'; };
 $('#closeCart').onclick = $('#scrim').onclick = () => open(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 $('#cMode').onchange = e => { $('#addrWrap').hidden = !e.target.value.startsWith('Delivery'); };
@@ -559,6 +530,17 @@ $('#checkout').onsubmit = e => {
 };
 
 chips(); grid(); totals();
+</script>
+
+<script>
+fetch('/store/products.json').then(r=>r.json()).then(L=>{
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const top=L.filter(p=>p.s&&p.p).sort((a,b)=>b.k-a.k).slice(0,8);
+  document.getElementById('showcase').innerHTML=top.map(p=>`<a class="card" href="/store/#${encodeURIComponent(p.id)}" style="text-decoration:none;color:inherit"><div class="pic" style="background:#fff"><img src="/store/img/${encodeURIComponent(p.id)}.webp" alt="${esc(p.n)}" loading="lazy" style="object-fit:contain;padding:8%"></div><div class="body"><h3>${esc(p.n)}</h3><div class="row"><div class="p">₹${p.p}</div><span class="add" style="display:inline-grid;place-items:center">View</span></div></div></a>`).join('');
+  const b=document.getElementById('allBtn'); if(b) b.textContent='See all '+L.length+' items in the store';
+  let n=0; try{const c=JSON.parse(localStorage.getItem('keh-cart')||'{}');Object.values(c).forEach(q=>n+=q)}catch(e){}
+  const cn=document.getElementById('cartN'); if(cn) cn.textContent=n;
+}).catch(()=>{});
 </script>
 </body>
 </html>
