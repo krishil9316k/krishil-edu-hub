@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /shop/
+Disallow: /print/admin/
+Sitemap: https://krishileduhub.ovrix.in/sitemap.xml
