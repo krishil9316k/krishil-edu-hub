@@ -80,6 +80,7 @@ h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;margin:0;le
 .shelf img{width:84%;height:84%;object-fit:contain}
 .printlink{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:var(--sun);font-weight:700;text-decoration:none}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.shelf{display:none}}
+@media(max-width:720px){.hero .wrap{padding-top:20px;padding-bottom:20px;gap:0}.hero .guj{font-size:16px;margin-bottom:4px}.hero h1{font-size:25px}.hero p{display:none}.ways{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}.way{flex-direction:column;align-items:flex-start;gap:6px;padding:8px}.way i{width:30px;height:30px;border-radius:8px}.way b{font-size:13px;line-height:1.2}.way span{font-size:12px;line-height:1.3;display:block}.printlink{margin-top:12px;font-size:15px}}
 </style>
 <section class="hero">
   <div class="wrap">
@@ -88,9 +89,9 @@ h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;margin:0;le
       <h1>Stationery from our shop, ordered from your phone</h1>
       <p>Every item on our shelves in Madhuram, Junagadh, with real prices. Order online, pay by UPI or when you collect it.</p>
       <div class="ways">
-        <div class="way"><i>🏪</i><div><b>Pick up at the shop</b><span>Free · ready in about an hour, 7 AM to 10 PM</span></div></div>
-        <div class="way"><i>🛵</i><div><b>Home delivery in Junagadh</b><span id="wayLocal">₹30 · free above ₹299</span></div></div>
-        <div class="way"><i>📦</i><div><b>Courier across India</b><span id="wayCourier">₹80 shipping · pay by UPI</span></div></div>
+        <div class="way"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18M9 20v-6h6v6"/></svg></i><div><b>Pick up at the shop</b><span>Free · ready in about an hour, 7 AM to 10 PM</span></div></div>
+        <div class="way"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-2-7h-3M13 10l2-4h3M18 14l-3-8"/></svg></i><div><b>Home delivery in Junagadh</b><span id="wayLocal">₹30 · free above ₹299</span></div></div>
+        <div class="way"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i><div><b>Courier across India</b><span id="wayCourier">₹80 shipping · pay by UPI</span></div></div>
       </div>
       <a class="printlink" href="https://krishileduhub.print.ovrix.in/">Need prints or xerox? Upload your file here →</a>
     </div>
@@ -104,7 +105,7 @@ h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;margin:0;le
 .cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:42px;padding:4px 14px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;line-height:1.15;text-align:left}
-.cat b{font-size:14px}.cat small{font-size:11.5px;color:var(--mute)}
+.cat b{font-size:14px}.cat small{font-size:12.5px;color:var(--mute)}
 .cat[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .cat[aria-pressed=true] small{color:#C9D6DC}
 .sort{flex:none;height:42px;border:1.5px solid var(--line);border-radius:999px;background:#fff;padding:0 12px;font-weight:600}
@@ -116,7 +117,7 @@ h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;margin:0;le
 <nav class="bar" aria-label="Categories">
   <div class="wrap">
     <div class="cats" id="cats"></div>
-    <select class="sort" id="sort" aria-label="Sort products"><option value="pop">Most bought</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name A to Z</option></select>
+    <select class="sort" id="sort" aria-label="Sort products"><option value="pop">Popular</option><option value="low">Price ↑</option><option value="high">Price ↓</option><option value="az">A to Z</option></select>
   </div>
 </nav>
 
@@ -209,7 +210,7 @@ main{padding-bottom:60px}
 .qv .in h2{font-size:22px}
 .qv .in .price{font-size:26px}
 .qv .x{position:absolute;top:10px;right:10px}
-@media(max-width:640px){.qv .box{grid-template-columns:1fr}.qv .im{border-right:0;border-bottom:1px solid #EEF2F4;max-height:46vh}}
+@media(max-width:640px){.qv .in .ctl .add,.qv .in .ctl .step{width:100%;height:50px;justify-content:space-between;font-size:17px}.qv .in .ctl .step button{width:56px;height:50px}.qv .box{grid-template-columns:1fr}.qv .im{border-right:0;border-bottom:1px solid #EEF2F4;max-height:46vh}}
 </style>
 <div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvName"><div class="box" id="qvBox"></div></div>
 
@@ -246,7 +247,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN');
 const PH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F2F5F6"/><path d="M30 70 70 30M38 72l34-34" stroke="#B8C6CD" stroke-width="6" stroke-linecap="round"/></svg>');
-let P = [], byId = {}, cat = 'All', q = '', sort = 'pop', onlyStock = true, shown = 48;
+let BEST = 99, P = [], byId = {}, cat = 'All', q = '', sort = 'pop', onlyStock = true, shown = 48;
 let cart = {}; try { cart = JSON.parse(localStorage.getItem('keh-cart') || '{}') } catch (e) {}
 const img = (p, w) => '/store/img/' + encodeURIComponent(p.id) + '.webp';
 const alt = p => p.b ? 'https://tse1.mm.bing.net/th?id=' + encodeURIComponent(decodeURIComponent(p.b)) + '&w=400&h=400&pid=15.1' : PH;
@@ -260,6 +261,7 @@ $('#wayCourier').textContent = inr(SET.courier.fee) + ' shipping · pay by UPI';
 
 fetch('/store/products.json', { cache: 'no-cache' }).then(r => r.json()).then(list => {
   P = list.filter(p => p && p.id && p.n); P.forEach(p => byId[p.id] = p);
+  BEST = Math.max(5, (P.map(p => p.k).sort((a, b) => b - a)[11]) || 5);
   Object.keys(cart).forEach(id => { if (!byId[id] || !byId[id].p) delete cart[id] });
   drawCats(); drawShelf(); draw(); drawCart();
   const h = decodeURIComponent(location.hash.slice(1)); if (byId[h]) openQV(h);
@@ -291,7 +293,7 @@ function ctl(p) {
   return n ? '<div class="step"><button data-dec="' + esc(p.id) + '" aria-label="Remove one">−</button><span>' + n + '</span><button data-inc="' + esc(p.id) + '" aria-label="Add one">+</button></div>' : '<button class="add" data-inc="' + esc(p.id) + '">Add</button>';
 }
 function card(p) {
-  return '<article class="card' + (p.s ? '' : ' oos') + '" data-card="' + esc(p.id) + '">' + (p.s ? (p.k >= 8 ? '<span class="tag">Best seller</span>' : '') : '<span class="tag out">Out of stock</span>') +
+  return '<article class="card' + (p.s ? '' : ' oos') + '" data-card="' + esc(p.id) + '">' + (p.s ? (p.k >= BEST ? '<span class="tag">Best seller</span>' : '') : '<span class="tag out">Out of stock</span>') +
     '<button class="ph" data-qv="' + esc(p.id) + '" aria-label="View ' + esc(p.n) + '">' + tagImg(p) + '</button>' +
     '<div class="bd"><h3>' + esc(p.n) + '</h3><div class="row">' + (p.p ? '<span class="price">' + inr(p.p) + '<small>/' + esc(p.u === 'pcs' ? 'pc' : p.u) + '</small></span>' : '<span class="price ask">Price on WhatsApp</span>') + '<span class="ctl">' + ctl(p) + '</span></div></div></article>';
 }
